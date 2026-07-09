@@ -1033,36 +1033,11 @@ tr:hover td { background: rgba(255, 255, 255, 0.02); }
 .jm-bottom-icon { font-size: 20px; }
 .jm-bottom-label { font-size: 10px; font-weight: 600; letter-spacing: 0.3px; }
 
-/* ── FAB Chat ── */
-.jm-fab {
-  position: fixed;
-  bottom: 84px;
-  right: 20px;
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #25D366, #128C7E);
-  border: none;
-  font-size: 22px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 4px 20px rgba(37,211,102,0.4);
-  z-index: 201;
-  transition: transform 0.2s, box-shadow 0.2s;
-  display: none; /* hidden on desktop */
-}
-.jm-fab:hover {
-  transform: scale(1.1);
-  box-shadow: 0 6px 28px rgba(37,211,102,0.6);
-}
-
 /* ── RESPONSIVE: Mobile ── */
 @media (max-width: 768px) {
   /* Show mobile-only elements */
   .jm-bottom-nav { display: flex; }
-  .jm-fab        { display: flex; }
+
 
   /* Hide desktop table on mobile */
   .jm-desktop-table { display: none; }

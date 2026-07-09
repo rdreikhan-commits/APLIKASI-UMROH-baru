@@ -9,7 +9,7 @@ const badgeClass = (s) => `badge badge-${s?.replace('waiting_payment', 'waiting'
 // ══════════════════════════════════════
 // INVENTORY PANEL (Edit Stok Realtime)
 // ══════════════════════════════════════
-export function InventoryPanel({ showToast }) {
+export function InventoryPanel({ showToast, role }) {
   const [inventory, setInventory] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showLogModal, setShowLogModal] = useState(null); // id barang
@@ -45,7 +45,7 @@ export function InventoryPanel({ showToast }) {
 
   return (
     <div>
-      <div className="page-header"><h1>📦 Inventory & Log Stok</h1><p>Kelola stok perlengkapan (masuk/keluar/hilang/rusak)</p></div>
+      <div className="page-header"><h1>📦 Inventory & Log Stok</h1><p>{role === 'manager' ? 'Monitoring stok perlengkapan' : 'Kelola stok perlengkapan (masuk/keluar/hilang/rusak)'}</p></div>
       <div className="grid-3">
         {inventory.map(item => (
           <div key={item.id} className="card card-gold">
@@ -55,7 +55,7 @@ export function InventoryPanel({ showToast }) {
               <div><div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Stok</div><div style={{ fontSize: 28, fontWeight: 800, color: item.stok_gudang <= item.stok_minimum ? 'var(--red-400)' : 'var(--emerald-400)' }}>{item.stok_gudang}</div></div>
               <div style={{ textAlign: 'right' }}>
                 <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Min</div><div style={{ fontSize: 16, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 8 }}>{item.stok_minimum}</div>
-                <button className="btn btn-sm btn-gold" onClick={() => setShowLogModal(item.id)}>Edit Stok</button>
+                {role !== 'manager' && <button className="btn btn-sm btn-gold" onClick={() => setShowLogModal(item.id)}>Edit Stok</button>}
               </div>
             </div>
             {item.stok_gudang <= item.stok_minimum && <div style={{ marginTop: 8, padding: '6px 10px', background: 'rgba(239,68,68,0.1)', borderRadius: 8, fontSize: 12, color: 'var(--red-400)', fontWeight: 600 }}>⚠️ Stok Rendah!</div>}

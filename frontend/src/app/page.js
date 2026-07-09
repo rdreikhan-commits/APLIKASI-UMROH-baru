@@ -67,7 +67,7 @@ export default function Home() {
                 transition: 'opacity 1s ease-in-out',
                 zIndex: i === currentSlide ? 1 : 0
               }}>
-                <img src={`http://127.0.0.1:8000${b.image_path}`} alt={b.title || 'Promo Banner'} style={{
+                <img src={`http://127.0.0.1:8080${b.image_path}`} alt={b.title || 'Promo Banner'} style={{
                   width: '100%', height: '100%', objectFit: 'cover'
                 }} />
                 {b.title && (
@@ -200,7 +200,7 @@ export default function Home() {
               <a href={`/blog/${a.slug}`} key={a.id} className="card card-gold" style={{ display: 'block', textDecoration: 'none', color: 'inherit', padding: 0, overflow: 'hidden', transition: 'transform 0.3s ease' }}>
                 <div style={{ width: '100%', height: '200px', backgroundColor: '#2a2a2a' }}>
                   {a.image_path ? (
-                    <img src={`http://127.0.0.1:8000${a.image_path}`} alt={a.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    <img src={`http://127.0.0.1:8080${a.image_path}`} alt={a.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                   ) : (
                     <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '48px' }}>📝</div>
                   )}

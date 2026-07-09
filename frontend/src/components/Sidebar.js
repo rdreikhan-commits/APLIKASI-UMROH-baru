@@ -52,8 +52,13 @@ export default function Sidebar({ role, activeMenu, onMenuChange, mobileOpen, on
   ];
 
   const managerMenus = [
-    { section: 'Manager' },
-    { id: 'pengajuan', icon: '📋', label: 'ACC Pengajuan Barang' },
+    { id: 'overview', icon: '📊', label: 'Executive Dashboard' },
+    { section: 'Otorisasi' },
+    { id: 'pengajuan', icon: '📋', label: 'Approval Pengajuan' },
+    { section: 'Laporan & Monitoring' },
+    { id: 'laporan', icon: '💰', label: 'Laporan Keuangan' },
+    { id: 'manifest', icon: '📜', label: 'Monitoring Manifest' },
+    { id: 'inventory', icon: '📦', label: 'Pantau Stok Gudang' },
   ];
 
   const menuMap = {

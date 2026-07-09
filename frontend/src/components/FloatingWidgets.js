@@ -34,40 +34,12 @@ export default function FloatingWidgets() {
   };
 
   return (
-    <div className="floating-widgets" style={{
-      position: 'fixed',
-      bottom: '24px',
-      right: '24px',
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'flex-end',
-      gap: '16px',
-      zIndex: 9999
-    }}>
-
+    <div className="floating-widgets">
       {/* Chatbot Window */}
       {isChatOpen && (
-        <div style={{
-          width: '320px',
-          height: '400px',
-          backgroundColor: '#fff',
-          borderRadius: '16px',
-          boxShadow: '0 10px 40px rgba(0,0,0,0.15)',
-          display: 'flex',
-          flexDirection: 'column',
-          overflow: 'hidden',
-          border: '1px solid var(--border-default)',
-          animation: 'slideUp 0.3s ease-out'
-        }}>
+        <div className="chatbot-window">
           {/* Header */}
-          <div style={{
-            background: 'linear-gradient(135deg, var(--gold-500), var(--gold-600))',
-            color: 'white',
-            padding: '16px',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center'
-          }}>
+          <div className="chatbot-header">
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <span style={{ fontSize: '20px' }}>🤖</span>
               <div>
@@ -84,15 +56,7 @@ export default function FloatingWidgets() {
           </div>
 
           {/* Messages */}
-          <div style={{
-            flex: 1,
-            padding: '16px',
-            overflowY: 'auto',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '12px',
-            backgroundColor: 'var(--bg-secondary)'
-          }}>
+          <div className="chatbot-messages">
             {chatMessages.map((m, i) => (
               <div key={i} style={{
                 alignSelf: m.sender === 'user' ? 'flex-end' : 'flex-start',
@@ -113,103 +77,196 @@ export default function FloatingWidgets() {
           </div>
 
           {/* Input */}
-          <form onSubmit={sendChat} style={{
-            padding: '12px',
-            borderTop: '1px solid var(--border-default)',
-            backgroundColor: '#fff',
-            display: 'flex',
-            gap: '8px'
-          }}>
+          <form onSubmit={sendChat} className="chatbot-input-form">
             <input 
               type="text" 
               value={chatInput}
               onChange={e => setChatInput(e.target.value)}
               placeholder="Ketik pesan..." 
-              style={{
-                flex: 1,
-                padding: '8px 12px',
-                border: '1px solid var(--border-default)',
-                borderRadius: '20px',
-                fontSize: '13px',
-                outline: 'none'
-              }}
+              className="chatbot-input"
             />
-            <button type="submit" style={{
-              background: 'var(--gold-500)',
-              color: '#fff',
-              border: 'none',
-              borderRadius: '50%',
-              width: '36px',
-              height: '36px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              cursor: 'pointer'
-            }}>
+            <button type="submit" className="chatbot-send-btn">
               ➤
             </button>
           </form>
         </div>
       )}
 
-      <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
+      <div className="fab-container">
         {/* WhatsApp Button */}
         <a 
           href="https://wa.me/6281234567890?text=Halo%20Mandala%20525,%20saya%20ingin%20bertanya%20tentang%20paket%20Umroh" 
           target="_blank"
           rel="noopener noreferrer"
           title="Hubungi via WhatsApp"
-          style={{
-            width: '56px',
-            height: '56px',
-            backgroundColor: '#25D366',
-            borderRadius: '50%',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: 'white',
-            fontSize: '28px',
-            boxShadow: '0 4px 15px rgba(37, 211, 102, 0.4)',
-            cursor: 'pointer',
-            textDecoration: 'none',
-            transition: 'transform 0.2s',
-          }}
-          onMouseOver={e => e.currentTarget.style.transform = 'scale(1.1)'}
-          onMouseOut={e => e.currentTarget.style.transform = 'scale(1)'}
+          className="fab-wa"
         >
-          <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WA" style={{ width: 32, height: 32 }} />
+          <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WA" />
         </a>
 
         {/* Chatbot Toggle Button */}
         <button 
           onClick={() => setIsChatOpen(!isChatOpen)}
           title="Tanya Chatbot"
-          style={{
-            width: '64px',
-            height: '64px',
-            backgroundColor: 'var(--gold-500)',
-            borderRadius: '50%',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: 'white',
-            fontSize: '28px',
-            boxShadow: '0 4px 15px rgba(212, 175, 55, 0.4)',
-            cursor: 'pointer',
-            border: 'none',
-            transition: 'transform 0.2s',
-          }}
-          onMouseOver={e => e.currentTarget.style.transform = 'scale(1.1)'}
-          onMouseOut={e => e.currentTarget.style.transform = 'scale(1)'}
+          className="fab-chat"
         >
           {isChatOpen ? '✕' : '💬'}
         </button>
       </div>
 
       <style>{`
+        .floating-widgets {
+          position: fixed;
+          bottom: 24px;
+          right: 24px;
+          display: flex;
+          flex-direction: column;
+          align-items: flex-end;
+          gap: 16px;
+          z-index: 9999;
+        }
+
+        .chatbot-window {
+          width: 320px;
+          height: 400px;
+          background-color: #fff;
+          border-radius: 16px;
+          box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+          display: flex;
+          flex-direction: column;
+          overflow: hidden;
+          border: 1px solid var(--border-default);
+          animation: slideUp 0.3s ease-out;
+        }
+
+        .chatbot-header {
+          background: linear-gradient(135deg, var(--gold-500), var(--gold-600));
+          color: white;
+          padding: 16px;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+        }
+
+        .chatbot-messages {
+          flex: 1;
+          padding: 16px;
+          overflow-y: auto;
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+          background-color: var(--bg-secondary);
+        }
+
+        .chatbot-input-form {
+          padding: 12px;
+          border-top: 1px solid var(--border-default);
+          background-color: #fff;
+          display: flex;
+          gap: 8px;
+        }
+
+        .chatbot-input {
+          flex: 1;
+          padding: 8px 12px;
+          border: 1px solid var(--border-default);
+          border-radius: 20px;
+          font-size: 13px;
+          outline: none;
+        }
+
+        .chatbot-send-btn {
+          background: var(--gold-500);
+          color: #fff;
+          border: none;
+          border-radius: 50%;
+          width: 36px;
+          height: 36px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+        }
+
+        .fab-container {
+          display: flex;
+          gap: 16px;
+          align-items: center;
+        }
+
+        .fab-wa {
+          width: 56px;
+          height: 56px;
+          background-color: #25D366;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          color: white;
+          font-size: 28px;
+          box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4);
+          cursor: pointer;
+          text-decoration: none;
+          transition: transform 0.2s;
+        }
+
+        .fab-wa img {
+          width: 32px;
+          height: 32px;
+        }
+
+        .fab-chat {
+          width: 64px;
+          height: 64px;
+          background-color: var(--gold-500);
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          color: white;
+          font-size: 28px;
+          box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4);
+          cursor: pointer;
+          border: none;
+          transition: transform 0.2s;
+        }
+
+        .fab-wa:hover, .fab-chat:hover {
+          transform: scale(1.1);
+        }
+
         @keyframes slideUp {
           from { opacity: 0; transform: translateY(20px) scale(0.95); }
           to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @media (max-width: 768px) {
+          .floating-widgets {
+            bottom: 85px; /* Above bottom nav */
+            right: 16px;
+            gap: 10px;
+          }
+          .fab-wa {
+            width: 44px;
+            height: 44px;
+          }
+          .fab-wa img {
+            width: 24px;
+            height: 24px;
+          }
+          .fab-chat {
+            width: 48px;
+            height: 48px;
+            font-size: 22px;
+          }
+          .chatbot-window {
+            width: calc(100vw - 32px);
+            height: 350px;
+            bottom: 70px;
+          }
+          .fab-container {
+            gap: 10px;
+          }
         }
       `}</style>
     </div>

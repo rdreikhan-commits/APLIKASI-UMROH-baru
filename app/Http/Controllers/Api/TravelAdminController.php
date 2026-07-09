@@ -70,6 +70,9 @@ class TravelAdminController extends Controller
             'hotel_makkah'  => 'nullable|string|max:150',
             'rating_hotel'  => 'nullable|in:3,4,5',
             'harga'         => 'required|numeric|min:0',
+            'harga_quad'    => 'nullable|numeric|min:0',
+            'harga_triple'  => 'nullable|numeric|min:0',
+            'harga_double'  => 'nullable|numeric|min:0',
             'dp_minimum'    => 'required|numeric|min:0',
             'fasilitas'     => 'nullable|array',
             'gambar_paket'  => 'nullable|image|max:2048',
@@ -108,6 +111,9 @@ class TravelAdminController extends Controller
             'hotel_makkah'  => 'nullable|string|max:150',
             'rating_hotel'  => 'nullable|in:3,4,5',
             'harga'         => 'sometimes|numeric|min:0',
+            'harga_quad'    => 'nullable|numeric|min:0',
+            'harga_triple'  => 'nullable|numeric|min:0',
+            'harga_double'  => 'nullable|numeric|min:0',
             'dp_minimum'    => 'sometimes|numeric|min:0',
             'fasilitas'     => 'nullable|array',
             'is_active'     => 'sometimes|boolean',
@@ -153,7 +159,7 @@ class TravelAdminController extends Controller
      */
     public function jadwalIndex(Request $request): JsonResponse
     {
-        $query = Jadwal::with('paket:id,nama_paket,kode_paket,tipe,harga,gambar_path,durasi_hari')
+        $query = Jadwal::with('paket:id,nama_paket,kode_paket,tipe,harga,harga_quad,harga_triple,harga_double,gambar_path,durasi_hari')
             ->withCount(['bookings as total_booking'])
             ->withCount(['bookings as confirmed_booking' => function ($q) {
                 $q->where('status', 'confirmed');

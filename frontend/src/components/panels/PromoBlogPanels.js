@@ -56,7 +56,7 @@ export function PromoBannerPanel({ showToast }) {
       <div className="grid-3">
         {banners.map(b => (
           <div key={b.id} className="card" style={{ padding: 10 }}>
-            <img src={`http://127.0.0.1:8000${b.image_path}`} alt="Banner" style={{ width: '100%', height: '120px', objectFit: 'cover', borderRadius: '8px' }} />
+            <img src={`http://127.0.0.1:8080${b.image_path}`} alt="Banner" style={{ width: '100%', height: '120px', objectFit: 'cover', borderRadius: '8px' }} />
             <div style={{ marginTop: 10, fontWeight: 600 }}>{b.title || 'Tanpa Judul'}</div>
             <div className="flex-between" style={{ marginTop: 10 }}>
               <button className={`btn btn-sm ${b.is_active ? 'btn-gold' : 'btn-outline'}`} onClick={() => toggle(b.id)}>

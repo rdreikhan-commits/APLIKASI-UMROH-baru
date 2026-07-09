@@ -15,12 +15,15 @@ class PaketUmroh extends Model
     protected $fillable = [
         'nama_paket', 'kode_paket', 'tipe', 'deskripsi',
         'durasi_hari', 'maskapai', 'hotel_madinah', 'hotel_makkah',
-        'rating_hotel', 'harga', 'dp_minimum', 'fasilitas',
+        'rating_hotel', 'harga', 'harga_quad', 'harga_triple', 'harga_double', 'dp_minimum', 'fasilitas',
         'gambar_path', 'is_active',
     ];
 
     protected $casts = [
         'harga'       => 'decimal:2',
+        'harga_quad'  => 'decimal:2',
+        'harga_triple'=> 'decimal:2',
+        'harga_double'=> 'decimal:2',
         'dp_minimum'  => 'decimal:2',
         'fasilitas'   => 'array',   // Auto JSON encode/decode
         'is_active'   => 'boolean',

@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Models\PerlengkapanLog;
 use App\Models\PengajuanPerlengkapan;
+use App\Models\Pengeluaran;
 
 /**
  * =====================================================
@@ -515,12 +516,27 @@ class EquipmentController extends Controller
             'status' => 'required|in:pending,acc_manager,dicairkan,diambil'
         ]);
 
-        $pengajuan->update(['status' => $validated['status']]);
+        DB::transaction(function() use ($pengajuan, $validated, $request) {
+            $oldStatus = $pengajuan->status;
+            $pengajuan->update(['status' => $validated['status']]);
+
+            // Jika status berubah menjadi 'dicairkan', catat di Pengeluaran
+            if ($validated['status'] === 'dicairkan' && $oldStatus !== 'dicairkan') {
+                Pengeluaran::create([
+                    'pengajuan_id' => $pengajuan->id,
+                    'kategori'     => 'operasional', // Default kategori untuk pengajuan perlengkapan
+                    'deskripsi'    => 'Pencairan Pengajuan: ' . $pengajuan->jenis_barang . ' (' . $pengajuan->qty . ' pcs)',
+                    'nominal'      => $pengajuan->total_harga,
+                    'tanggal'      => now(),
+                    'created_by'   => $request->user()->id
+                ]);
+            }
+        });
 
         return response()->json([
             'success' => true,
             'message' => 'Status pengajuan diupdate menjadi ' . $validated['status'],
-            'data' => $pengajuan
+            'data' => $pengajuan->fresh()
         ]);
     }
 }

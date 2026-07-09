@@ -32,7 +32,7 @@ export default function BlogList() {
             {articles.map(a => (
               <a href={`/blog/${a.slug}`} key={a.id} className="card card-gold" style={{ display: 'block', textDecoration: 'none', color: 'inherit', padding: 0, overflow: 'hidden' }}>
                 <div style={{ width: '100%', height: '200px', backgroundColor: '#2a2a2a' }}>
-                  {a.image_path && <img src={`http://127.0.0.1:8000${a.image_path}`} alt={a.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
+                  {a.image_path && <img src={`http://127.0.0.1:8080${a.image_path}`} alt={a.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
                 </div>
                 <div style={{ padding: '20px' }}>
                   <div style={{ fontSize: '12px', color: 'var(--gold-400)', marginBottom: '8px' }}>

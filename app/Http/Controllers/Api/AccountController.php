@@ -78,52 +78,97 @@ class AccountController extends Controller
         $request->validate([
             'nama'      => 'required|string',
             'email'     => 'required|email|unique:users,email',
-            'no_hp'     => 'required|string',
-            'jadwal_id' => 'required|exists:jadwals,id',
+            'no_hp'     => 'nullable|string',
+            'nik'       => 'nullable|string|max:20|unique:users,nik',
+            'jadwal_id' => 'required|exists:jadwal,id',
             'tipe_kamar'=> 'required|in:quad,triple,double',
+            'dp_masuk'  => 'nullable|numeric|min:0',
         ]);
 
-        // 1. Buat Akun Jamaah
-        $user = User::create([
-            'nama'     => $request->nama,
-            'email'    => $request->email,
-            'password' => 'jamaah123', // auto-hashed
-            'role'     => 'jamaah',
-            'no_hp'    => $request->no_hp,
-            'nik'      => $request->nik,
-        ]);
+        try {
+            $result = \Illuminate\Support\Facades\DB::transaction(function () use ($request) {
+                // 1. Buat Akun Jamaah
+                $user = User::create([
+                    'nama'     => $request->nama,
+                    'email'    => $request->email,
+                    'password' => 'jamaah123', // auto-hashed
+                    'role'     => 'jamaah',
+                    'no_hp'    => $request->no_hp,
+                    'nik'      => $request->nik,
+                ]);
 
-        // 2. Buat Booking
-        $jadwal = \App\Models\Jadwal::with('paket')->findOrFail($request->jadwal_id);
-        
-        // Cek Kuota
-        if ($jadwal->sisa_kuota < 1) {
-            return response()->json(['success' => false, 'message' => 'Kuota jadwal sudah penuh'], 400);
+                // 2. Buat Booking
+                $jadwal = \App\Models\Jadwal::with('paket')->lockForUpdate()->findOrFail($request->jadwal_id);
+                
+                // Cek Kuota
+                if ($jadwal->sisa_kuota < 1) {
+                    throw new \Exception('Kuota jadwal sudah penuh', 400);
+                }
+
+                $harga = $jadwal->paket->{"harga_{$request->tipe_kamar}"} ?? $jadwal->paket->harga;
+
+                $dpMasuk = $request->dp_masuk ?? 0;
+                $dpMinimum = $jadwal->paket->dp_minimum ?? 0;
+                $status = 'pending';
+                
+                if ($dpMasuk > 0) {
+                    $status = ($dpMasuk >= $dpMinimum) ? 'confirmed' : 'waiting_payment';
+                }
+
+                $booking = Booking::create([
+                    'user_id'       => $user->id,
+                    'jadwal_id'     => $jadwal->id,
+                    'status'        => $status,
+                    'tipe_kamar'    => $request->tipe_kamar,
+                    'total_harga'   => $harga,
+                    'total_dibayar' => $dpMasuk,
+                    'status_dokumen'=> 'incomplete'
+                ]);
+
+                if ($dpMasuk > 0) {
+                    $pembayaran = \App\Models\Pembayaran::create([
+                        'booking_id'          => $booking->id,
+                        'jenis_pembayaran'    => 'dp',
+                        'nominal'             => $dpMasuk,
+                        'bukti_transfer_path' => 'manual_offline',
+                        'status_pembayaran'   => 'verified',
+                        'keterangan'          => 'DP Manual saat Pendaftaran Offline',
+                        'verified_by'         => $request->user()->id ?? 1,
+                        'verified_at'         => now(),
+                    ]);
+
+                    // Catat ke Pemasukan
+                    \App\Models\Pemasukan::create([
+                        'jadwal_id'     => $booking->jadwal_id,
+                        'pembayaran_id' => $pembayaran->id,
+                        'sumber'        => 'pembayaran_jamaah',
+                        'deskripsi'     => 'DP Manual: ' . $user->nama,
+                        'nominal'       => $dpMasuk,
+                        'tanggal'       => now(),
+                        'created_by'    => $request->user()->id ?? 1,
+                    ]);
+                }
+
+                // Kurangi kuota
+                $jadwal->decrement('sisa_kuota');
+
+                return ['user' => $user, 'booking' => $booking];
+            });
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Jamaah dan Booking berhasil dibuat secara manual',
+                'data'    => $result
+            ], 201);
+
+        } catch (\Exception $e) {
+            $code = $e->getCode();
+            $statusCode = (is_numeric($code) && $code >= 400 && $code <= 599) ? (int)$code : 500;
+            
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi kesalahan: ' . $e->getMessage()
+            ], $statusCode);
         }
-
-        $harga = $jadwal->paket->{"harga_{$request->tipe_kamar}"};
-
-        $booking = Booking::create([
-            'user_id'       => $user->id,
-            'jadwal_id'     => $jadwal->id,
-            'kode_booking'  => Booking::generateKode(),
-            'status'        => 'pending',
-            'tipe_kamar'    => $request->tipe_kamar,
-            'total_harga'   => $harga,
-            'total_dibayar' => 0,
-            'status_dokumen'=> 'pending'
-        ]);
-
-        // Kurangi kuota
-        $jadwal->decrement('sisa_kuota');
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Jamaah dan Booking berhasil dibuat secara manual',
-            'data'    => [
-                'user'    => $user,
-                'booking' => $booking
-            ]
-        ], 201);
     }
 }

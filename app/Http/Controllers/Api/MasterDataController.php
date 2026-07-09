@@ -122,8 +122,20 @@ class MasterDataController extends Controller
         if ($bonus->status === 'dibayar') {
             return response()->json(['success' => false, 'message' => 'Bonus sudah dibayar.'], 422);
         }
-        $bonus->update(['status' => 'dibayar', 'tgl_bayar' => now(), 'paid_by' => auth()->id()]);
-        return response()->json(['success' => true, 'message' => 'Bonus dibayarkan.', 'data' => $bonus]);
+        DB::transaction(function() use ($bonus) {
+            $bonus->update(['status' => 'dibayar', 'tgl_bayar' => now(), 'paid_by' => auth()->id()]);
+
+            // Catat ke Pengeluaran
+            Pengeluaran::create([
+                'bonus_agent_id' => $bonus->id,
+                'kategori'       => 'operasional',
+                'deskripsi'      => 'Pembayaran Bonus Agent: ' . ($bonus->agent->nama_agent ?? 'Agent'),
+                'nominal'        => $bonus->nominal_bonus,
+                'tanggal'        => now(),
+                'created_by'     => auth()->id()
+            ]);
+        });
+        return response()->json(['success' => true, 'message' => 'Bonus dibayarkan & dicatat di Pengeluaran.', 'data' => $bonus]);
     }
 
     // ══════════════════════════════════════
@@ -191,8 +203,28 @@ class MasterDataController extends Controller
 
     public function pengeluaranDestroy($id)
     {
-        Pengeluaran::findOrFail($id)->delete();
-        return response()->json(['success' => true, 'message' => 'Pengeluaran dihapus.']);
+        DB::transaction(function() use ($id) {
+            $item = Pengeluaran::findOrFail($id);
+
+            // Jika dari bonus agent, rollback status bonusnya
+            if ($item->bonus_agent_id) {
+                $bonus = \App\Models\BonusAgent::find($item->bonus_agent_id);
+                if ($bonus) {
+                    $bonus->update(['status' => 'pending', 'tgl_bayar' => null, 'paid_by' => null]);
+                }
+            }
+
+            // Jika dari pengajuan perlengkapan, rollback status pengajuannya ke acc_manager
+            if ($item->pengajuan_id) {
+                $pengajuan = \App\Models\PengajuanPerlengkapan::find($item->pengajuan_id);
+                if ($pengajuan) {
+                    $pengajuan->update(['status' => 'acc_manager']);
+                }
+            }
+
+            $item->delete();
+        });
+        return response()->json(['success' => true, 'message' => 'Pengeluaran dihapus & status asal dikembalikan.']);
     }
 
     public function pemasukanIndex(Request $request)
@@ -217,8 +249,35 @@ class MasterDataController extends Controller
 
     public function pemasukanDestroy($id)
     {
-        Pemasukan::findOrFail($id)->delete();
-        return response()->json(['success' => true, 'message' => 'Pemasukan dihapus.']);
+        DB::transaction(function() use ($id) {
+            $item = Pemasukan::findOrFail($id);
+            
+            // Jika ini dari pembayaran jamaah, rollback status pembayarannya
+            if ($item->pembayaran_id) {
+                $pembayaran = \App\Models\Pembayaran::find($item->pembayaran_id);
+                if ($pembayaran) {
+                    $pembayaran->update([
+                        'status_pembayaran' => 'pending',
+                        'verified_by' => null,
+                        'verified_at' => null
+                    ]);
+
+                    // Update total dibayar di booking
+                    $booking = \App\Models\Booking::find($pembayaran->booking_id);
+                    if ($booking) {
+                        $booking->decrement('total_dibayar', $pembayaran->nominal);
+                        
+                        // Opsional: Jika mau ketat, cek apakah status booking perlu turun ke waiting_payment
+                        // Tapi biasanya admin akan verifikasi ulang segera, jadi kita biarkan status booking tetap confirmed 
+                        // kecuali memang sengaja mau di-rollback total. Untuk sekarang kita kurangi saja saldonya.
+                    }
+                }
+            }
+
+            $item->delete();
+        });
+
+        return response()->json(['success' => true, 'message' => 'Pemasukan dibatalkan/dihapus, status pembayaran dikembalikan ke pending.']);
     }
 
     // ══════════════════════════════════════

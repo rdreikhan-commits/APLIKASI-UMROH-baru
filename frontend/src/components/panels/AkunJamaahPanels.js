@@ -137,12 +137,25 @@ export function AkunPanel({ showToast }) {
 // ══════════════════════════════════════
 export function RegisterJamaahPanel({ showToast }) {
   const [jadwal, setJadwal] = useState([]);
-  const [form, setForm] = useState({ nama: '', email: '', no_hp: '', nik: '', jadwal_id: '', tipe_kamar: 'quad' });
+  const [form, setForm] = useState({ nama: '', email: '', no_hp: '', nik: '', jadwal_id: '', tipe_kamar: 'quad', dp_masuk: '' });
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     api.request('/admin/travel/jadwal').then(r => setJadwal(r.data || []));
   }, []);
+
+  const getSelectedPrice = () => {
+    if (!form.jadwal_id) return null;
+    const selectedJadwal = jadwal.find(j => j.id == form.jadwal_id);
+    if (!selectedJadwal || !selectedJadwal.paket) return null;
+    
+    const pkt = selectedJadwal.paket;
+    // Coba ambil harga spesifik kamar, jika tidak ada fallback ke base harga
+    const price = pkt[`harga_${form.tipe_kamar}`] || pkt.harga || 0;
+    return price;
+  };
+
+  const currentPrice = getSelectedPrice();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -150,7 +163,7 @@ export function RegisterJamaahPanel({ showToast }) {
     try {
       await api.request('/admin/travel/akun/register-jamaah', { method: 'POST', body: JSON.stringify(form) });
       showToast('Jamaah berhasil didaftarkan dan booking telah dibuat!');
-      setForm({ nama: '', email: '', no_hp: '', nik: '', jadwal_id: '', tipe_kamar: 'quad' });
+      setForm({ nama: '', email: '', no_hp: '', nik: '', jadwal_id: '', tipe_kamar: 'quad', dp_masuk: '' });
     } catch (err) {
       showToast(err.message || 'Gagal mendaftar', 'error');
     }
@@ -171,7 +184,8 @@ export function RegisterJamaahPanel({ showToast }) {
         </div>
         <div className="input-group">
           <label>NIK</label>
-          <input className="input-field" value={form.nik} onChange={e => setForm({ ...form, nik: e.target.value })} required />
+          <input className="input-field" value={form.nik} onChange={e => setForm({ ...form, nik: e.target.value })} />
+          <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>(Opsional)</div>
         </div>
         <div className="input-group">
           <label>Email (Untuk Login)</label>
@@ -179,7 +193,8 @@ export function RegisterJamaahPanel({ showToast }) {
         </div>
         <div className="input-group">
           <label>No. HP / WA</label>
-          <input className="input-field" value={form.no_hp} onChange={e => setForm({ ...form, no_hp: e.target.value })} required />
+          <input className="input-field" value={form.no_hp} onChange={e => setForm({ ...form, no_hp: e.target.value })} />
+          <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>(Opsional)</div>
         </div>
         
         <div className="input-group" style={{ gridColumn: '1 / -1' }}>
@@ -204,6 +219,20 @@ export function RegisterJamaahPanel({ showToast }) {
               </label>
             ))}
           </div>
+          {currentPrice !== null && (
+            <div style={{ marginTop: 12, padding: '10px 14px', background: 'rgba(16, 185, 129, 0.1)', border: '1px solid var(--emerald-500)', borderRadius: 8 }}>
+              <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 4 }}>Harga Paket ({form.tipe_kamar}):</div>
+              <div style={{ fontSize: 20, fontWeight: 'bold', color: 'var(--emerald-400)' }}>
+                {formatRp(currentPrice)}
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="input-group" style={{ gridColumn: '1 / -1' }}>
+          <label>Uang Masuk / DP Awal (Rp)</label>
+          <input type="number" className="input-field" placeholder="0" value={form.dp_masuk} onChange={e => setForm({ ...form, dp_masuk: e.target.value })} min="0" />
+          <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>Opsional. Kosongkan jika belum ada pembayaran.</div>
         </div>
 
         <div style={{ gridColumn: '1 / -1', marginTop: 16 }}>

@@ -184,6 +184,11 @@ class AuthController extends Controller
             // Auto-set status dokumen ke 'review' setelah upload
             $updates['status_dokumen'] = 'review';
             $user->update($updates);
+
+            // Sync status dokumen ke tabel bookings agar dashboard jamaah terupdate
+            \App\Models\Booking::where('user_id', $user->id)
+                ->whereIn('status_dokumen', ['pending', 'incomplete', 'rejected'])
+                ->update(['status_dokumen' => 'review']);
         }
 
         return response()->json([

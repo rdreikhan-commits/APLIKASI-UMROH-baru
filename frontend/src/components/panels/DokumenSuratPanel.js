@@ -226,6 +226,8 @@ export default function DokumenSuratPanel({ showToast }) {
   const [selectedBooking, setSelectedBooking] = useState(null);
   const [loadingBookings, setLoadingBookings] = useState(true);
   const [step, setStep] = useState('list'); // 'list' | 'pick_jamaah' | 'preview'
+  const [searchJamaah, setSearchJamaah] = useState('');
+  const [filterJadwal, setFilterJadwal] = useState('');
 
   // Load all bookings with user data
   useEffect(() => {
@@ -259,15 +261,36 @@ export default function DokumenSuratPanel({ showToast }) {
 
   // Step 2: Pick jamaah
   if (step === 'pick_jamaah' && selectedDoc) {
+    const uniqueJadwals = Array.from(new Set(bookings.map(b => b.jadwal?.id))).map(id => {
+      return bookings.find(b => b.jadwal?.id === id)?.jadwal;
+    }).filter(Boolean);
+
+    const filteredBookings = bookings.filter(b => {
+      if (searchJamaah && !b.user?.nama?.toLowerCase().includes(searchJamaah.toLowerCase())) return false;
+      if (filterJadwal && b.jadwal?.id !== parseInt(filterJadwal)) return false;
+      return true;
+    });
+
     return (<div>
       <div className="page-header" style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
         <div><h1>👤 Pilih Jamaah</h1><p>Untuk: <strong>{getDocLabel(selectedDoc)}</strong></p></div>
         <button className="btn btn-outline" onClick={handleClose}>← Kembali</button>
       </div>
+
+      <div className="card" style={{padding: 16, marginBottom: 20, display: 'flex', gap: 12}}>
+        <input className="input-field" placeholder="🔍 Cari nama jamaah..." value={searchJamaah} onChange={e=>setSearchJamaah(e.target.value)} style={{flex: 1}} />
+        <select className="input-field" value={filterJadwal} onChange={e=>setFilterJadwal(e.target.value)} style={{flex: 1}}>
+          <option value="">Semua Keberangkatan</option>
+          {uniqueJadwals.map(j => (
+            <option key={j.id} value={j.id}>{j.paket?.nama_paket || 'Paket'} — {fmtDate(j.tanggal_berangkat)}</option>
+          ))}
+        </select>
+      </div>
+
       {loadingBookings ? <div className="loading-page"><div className="spinner"/></div> :
-        bookings.length === 0 ? <div className="empty-state"><div className="icon">👤</div><h3>Belum ada jamaah terdaftar</h3></div> : (
+        filteredBookings.length === 0 ? <div className="empty-state"><div className="icon">👤</div><h3>Tidak ada jamaah yang sesuai pencarian</h3></div> : (
         <div className="grid-2" style={{ gap: 12 }}>
-          {bookings.map(b => (
+          {filteredBookings.map(b => (
             <div key={b.id} className="card" style={{padding:16,cursor:'pointer',transition:'all 0.2s'}} onClick={()=>handlePickJamaah(b)}
               onMouseEnter={e=>e.currentTarget.style.borderColor='var(--gold-400)'} onMouseLeave={e=>e.currentTarget.style.borderColor=''}>
               <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>

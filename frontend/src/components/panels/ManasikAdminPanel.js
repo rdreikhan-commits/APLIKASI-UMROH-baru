@@ -107,7 +107,7 @@ export default function ManasikAdminPanel({ showToast }) {
                   </td>
                   <td>{m.judul}</td>
                   <td style={{ fontSize: 12 }}>{m.jadwal_detail || '-'}</td>
-                  <td>{m.file_path ? <a href={`http://127.0.0.1:8000/storage/${m.file_path}`} target="_blank" style={{ color: 'var(--gold-400)' }}>📄 Lihat</a> : '-'}</td>
+                  <td>{m.file_path ? <a href={`http://127.0.0.1:8080/storage/${m.file_path}`} target="_blank" style={{ color: 'var(--gold-400)' }}>📄 Lihat</a> : '-'}</td>
                   <td style={{ display: 'flex', gap: 6 }}>
                     <button className="btn btn-sm btn-outline" onClick={() => {
                       setForm({ id: m.id, judul: m.judul, konten: m.konten || '', urutan: m.urutan, jadwal_detail: m.jadwal_detail || '', file: null });

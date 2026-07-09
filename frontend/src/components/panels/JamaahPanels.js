@@ -280,7 +280,7 @@ export function ManasikJamaahPanel({ bookings }) {
                   <h4 style={{ fontSize: 16, fontWeight: 700, marginBottom: 8 }}>{m.judul}</h4>
                 </div>
                 {m.file_path && (
-                  <a href={`http://127.0.0.1:8000/storage/${m.file_path}`} target="_blank" className="btn btn-sm btn-outline">📥 Download</a>
+                  <a href={`http://127.0.0.1:8080/storage/${m.file_path}`} target="_blank" className="btn btn-sm btn-outline">📥 Download</a>
                 )}
               </div>
               <div style={{ fontSize: 13, lineHeight: 1.8, color: 'var(--text-secondary)', whiteSpace: 'pre-wrap' }}>{m.konten}</div>

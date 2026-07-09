@@ -5,7 +5,7 @@
  */
 
 const isLocalhost = typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
-const API_BASE = isLocalhost ? 'http://127.0.0.1:8000/api' : '/api';
+const API_BASE = isLocalhost ? 'http://127.0.0.1:8080/api' : '/api';
 
 class ApiClient {
   constructor() {

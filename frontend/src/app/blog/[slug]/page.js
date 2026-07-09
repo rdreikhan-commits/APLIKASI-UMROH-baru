@@ -33,7 +33,7 @@ export default function ArticleDetail({ params }) {
 
         {article.image_path && (
           <div style={{ width: '100%', borderRadius: '16px', overflow: 'hidden', marginBottom: '40px', boxShadow: '0 10px 30px rgba(0,0,0,0.1)' }}>
-            <img src={`http://127.0.0.1:8000${article.image_path}`} alt={article.title} style={{ width: '100%', maxHeight: '450px', objectFit: 'cover' }} />
+            <img src={`http://127.0.0.1:8080${article.image_path}`} alt={article.title} style={{ width: '100%', maxHeight: '450px', objectFit: 'cover' }} />
           </div>
         )}
 

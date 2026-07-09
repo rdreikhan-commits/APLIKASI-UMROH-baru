@@ -324,28 +324,62 @@ export function PengeluaranPanel({ showToast }) {
 // PEMASUKAN PANEL
 // ══════════════════════════════════════
 export function PemasukanPanel({ showToast }) {
+  const [data, setData] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
+
+  const load = async () => {
+    setLoading(true);
+    try { const res = await api.pemasukan.list(); setData(res.data || []); }
+    catch { showToast('Gagal memuat data', 'error'); }
+    setLoading(false);
+  };
+  useEffect(() => { load(); }, []);
+
+  const filtered = data.filter(d => 
+    (d.deskripsi || '').toLowerCase().includes(search.toLowerCase()) ||
+    (d.sumber || '').toLowerCase().includes(search.toLowerCase()) ||
+    (d.jadwal?.paket?.nama_paket || '').toLowerCase().includes(search.toLowerCase())
+  );
+  const total = filtered.reduce((s, d) => s + Number(d.nominal || 0), 0);
+
+  const exportCSV = () => {
+    const rows = filtered.map(d => `${d.tanggal},${d.sumber},"${d.deskripsi}",${d.nominal},"${d.jadwal?.paket?.nama_paket || '-'}"`).join('\n');
+    const blob = new Blob(['Tanggal,Sumber,Deskripsi,Nominal,Jadwal\n' + rows], { type: 'text/csv' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'pemasukan.csv'; a.click();
+  };
+
   return (
-    <CrudPanel
-      title="Pemasukan" subtitle="Kelola catatan pemasukan perusahaan" icon="📈"
-      apiClient={api.pemasukan} showToast={showToast}
-      columns={[
-        { key: 'tanggal', label: 'Tanggal', render: i => formatDate(i.tanggal) },
-        { key: 'sumber', label: 'Sumber', render: i => <span className="badge badge-confirmed">{(i.sumber||'').toUpperCase().replace(/_/g,' ')}</span> },
-        { key: 'deskripsi', label: 'Deskripsi' },
-        { key: 'nominal', label: 'Nominal', render: i => <strong style={{ color: '#34d399' }}>{formatRp(i.nominal)}</strong> },
-        { key: 'jadwal', label: 'Jadwal', render: i => i.jadwal?.paket?.nama_paket || '-' },
-      ]}
-      formFields={[
-        { name: 'sumber', label: 'Sumber', type: 'select', options: [
-          {value:'pembayaran_jamaah',label:'Pembayaran Jamaah'},
-          {value:'sponsor',label:'Sponsor'},{value:'lainnya',label:'Lainnya'},
-        ]},
-        { name: 'deskripsi', label: 'Deskripsi', placeholder: 'Penerimaan DP jamaah batch Juli' },
-        { name: 'nominal', label: 'Nominal (Rp)', type: 'number', placeholder: '10000000' },
-        { name: 'tanggal', label: 'Tanggal', type: 'date' },
-      ]}
-      defaultForm={{ sumber: 'pembayaran_jamaah', deskripsi: '', nominal: '', tanggal: '' }}
-    />
+    <div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 8 }}>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', flex: 1 }}>
+          <input className="input-field" placeholder="🔍 Cari deskripsi, sumber..." value={search} onChange={e => setSearch(e.target.value)} style={{ maxWidth: 300 }} />
+          <button className="btn btn-outline" onClick={exportCSV}>📥 Export CSV</button>
+        </div>
+        {total > 0 && <div style={{ fontWeight: 700, color: '#34d399', fontSize: 14 }}>Total: {formatRp(total)}</div>}
+      </div>
+      <CrudPanel
+        title="Pemasukan" subtitle="Kelola catatan pemasukan perusahaan" icon="📈"
+        apiClient={api.pemasukan} showToast={showToast}
+        columns={[
+          { key: 'tanggal', label: 'Tanggal', render: i => formatDate(i.tanggal) },
+          { key: 'sumber', label: 'Sumber', render: i => <span className="badge badge-confirmed">{(i.sumber||'').toUpperCase().replace(/_/g,' ')}</span> },
+          { key: 'deskripsi', label: 'Deskripsi' },
+          { key: 'nominal', label: 'Nominal', render: i => <strong style={{ color: '#34d399' }}>{formatRp(i.nominal)}</strong> },
+          { key: 'jadwal', label: 'Jadwal', render: i => i.jadwal?.paket?.nama_paket || '-' },
+        ]}
+        formFields={[
+          { name: 'sumber', label: 'Sumber', type: 'select', options: [
+            {value:'pembayaran_jamaah',label:'Pembayaran Jamaah'},
+            {value:'sponsor',label:'Sponsor'},{value:'lainnya',label:'Lainnya'},
+          ]},
+          { name: 'deskripsi', label: 'Deskripsi', placeholder: 'Penerimaan DP jamaah batch Juli' },
+          { name: 'nominal', label: 'Nominal (Rp)', type: 'number', placeholder: '10000000' },
+          { name: 'tanggal', label: 'Tanggal', type: 'date' },
+        ]}
+        defaultForm={{ sumber: 'pembayaran_jamaah', deskripsi: '', nominal: '', tanggal: '' }}
+      />
+    </div>
   );
 }
 

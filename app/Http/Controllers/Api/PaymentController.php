@@ -8,6 +8,7 @@ use App\Models\DistribusiPerlengkapan;
 use App\Models\Jadwal;
 use App\Models\MasterPerlengkapan;
 use App\Models\Pembayaran;
+use App\Models\Pemasukan;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -159,6 +160,17 @@ class PaymentController extends Controller
                 // Akumulasi nominal yang baru diverifikasi
                 $booking->total_dibayar += $pembayaran->nominal;
                 $booking->save();
+
+                // ── STEP 3a: Catat ke Pemasukan (Auto-record) ──
+                Pemasukan::create([
+                    'jadwal_id'     => $booking->jadwal_id,
+                    'pembayaran_id' => $pembayaran->id,
+                    'sumber'        => 'pembayaran_jamaah',
+                    'deskripsi'     => 'Pembayaran dari ' . ($booking->user->nama ?? 'Jamaah'),
+                    'nominal'       => $pembayaran->nominal,
+                    'tanggal'       => now(),
+                    'created_by'    => $request->user()->id,
+                ]);
 
                 // ── STEP 4: Cek apakah pembayaran memenuhi threshold ──
                 // Load paket untuk mendapatkan dp_minimum

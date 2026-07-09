@@ -86,7 +86,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // ═════════════════════════════════════════
     // ADMIN TRAVEL ROUTES
     // ═════════════════════════════════════════
-    Route::prefix('admin/travel')->middleware('role:admin_travel')->group(function () {
+    Route::prefix('admin/travel')->middleware('role:admin_travel,manager')->group(function () {
 
         // Paket CRUD
         Route::get('/paket', [TravelAdminController::class, 'paketIndex']);
@@ -136,7 +136,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // ═════════════════════════════════════════
     // ADMIN KEUANGAN ROUTES
     // ═════════════════════════════════════════
-    Route::prefix('admin/keuangan')->middleware('role:admin_keuangan')->group(function () {
+    Route::prefix('admin/keuangan')->middleware('role:admin_keuangan,manager')->group(function () {
 
         // List & Detail Pembayaran
         Route::get('/pembayaran', [PaymentController::class, 'index']);
@@ -153,7 +153,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // ═════════════════════════════════════════
     // ADMIN PERLENGKAPAN ROUTES
     // ═════════════════════════════════════════
-    Route::prefix('admin/perlengkapan')->middleware('role:admin_perlengkapan')->group(function () {
+    Route::prefix('admin/perlengkapan')->middleware('role:admin_perlengkapan,manager')->group(function () {
 
         // Master Inventory CRUD
         Route::get('/master', [EquipmentController::class, 'index']);
@@ -230,7 +230,7 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     // Keuangan — Pengeluaran, Pemasukan, Bonus, Laporan
-    Route::prefix('admin/keuangan')->middleware('role:admin_keuangan')->group(function () use ($masterData) {
+    Route::prefix('admin/keuangan')->middleware('role:admin_keuangan,manager')->group(function () use ($masterData) {
         Route::get('/pengeluaran', [$masterData, 'pengeluaranIndex']);
         Route::post('/pengeluaran', [$masterData, 'pengeluaranStore']);
         Route::put('/pengeluaran/{id}', [$masterData, 'pengeluaranUpdate']);

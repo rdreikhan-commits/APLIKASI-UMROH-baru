@@ -111,6 +111,10 @@ function JamaahDashboard({ user, showToast }) {
   const totalTagihan = Math.max(0, totalHarga - totalDibayar);
   const payPct = totalHarga > 0 ? Math.round((totalDibayar / totalHarga) * 100) : 0;
 
+  const cardTotalHarga = mainBooking ? Number(mainBooking.total_harga || 0) : 0;
+  const cardTotalDibayar = mainBooking ? Number(mainBooking.total_dibayar || 0) : 0;
+  const cardPayPct = cardTotalHarga > 0 ? Math.round((cardTotalDibayar / cardTotalHarga) * 100) : 0;
+
   const docPct = mainBooking
     ? (mainBooking.status_dokumen === 'valid' ? 100
       : mainBooking.status_dokumen === 'review' ? 70
@@ -237,7 +241,7 @@ function JamaahDashboard({ user, showToast }) {
                 </div>
                 <div className="jm-progress-block">
                   <div className="jm-prog-header">
-                    <span>Progress Pembayaran</span>
+                    <span>Total Pembayaran (Semua Booking)</span>
                     <span>{payPct}%</span>
                   </div>
                   <div className="jm-prog-track">
@@ -252,6 +256,11 @@ function JamaahDashboard({ user, showToast }) {
                     />
                   </div>
                 </div>
+                {['pending', 'waiting_payment'].includes(mainBooking.status) && (
+                  <div style={{ marginTop: 16, padding: 10, background: 'rgba(239, 68, 68, 0.1)', border: '1px solid var(--red-400)', borderRadius: 8, fontSize: 12, color: 'var(--red-400)' }}>
+                    <strong>⚠️ Perhatian:</strong> Kursi Anda belum diamankan (di-keep). Segera lakukan pembayaran DP minimum agar tidak kehabisan kuota jadwal.
+                  </div>
+                )}
               </div>
             </div>
           ) : (
@@ -338,14 +347,7 @@ function JamaahDashboard({ user, showToast }) {
         ))}
       </div>
 
-      {/* ── FAB CHAT ── */}
-      <button
-        className="jm-fab"
-        onClick={() => window.open('https://wa.me/6281234567890', '_blank')}
-        title="Chat Admin"
-      >
-        💬
-      </button>
+
     </div>
   );
 }
@@ -550,13 +552,26 @@ function DokumenPanel({ showToast }) {
   useEffect(() => { load(); }, []);
   const handleVerify = async (bookingId, status) => { try { await api.verifyDokumen(bookingId, { status_dokumen: status }); showToast(status === 'valid' ? 'Dokumen disetujui!' : 'Dokumen ditolak.'); load(); } catch (err) { showToast(err.message || 'Gagal', 'error'); } };
   if (loading) return <div className="loading-page"><div className="spinner" /></div>;
+  
+  const renderDocLink = (path, label) => {
+    if (!path) return <span style={{ color: 'var(--red-400)' }}>❌</span>;
+    return (
+      <a href={`http://localhost:8080/storage/${path}`} target="_blank" rel="noopener noreferrer" 
+         className="btn btn-sm btn-outline" style={{ fontSize: '11px', padding: '4px 8px' }}>
+        👁️ {label}
+      </a>
+    );
+  };
+
   return (<div>
     <div className="page-header"><h1>📄 Verifikasi Dokumen</h1><p>Verifikasi dokumen jamaah</p></div>
     <div className="table-container card" style={{ padding: 0 }}>
-      <table><thead><tr><th>Jamaah</th><th>Status</th><th>KTP</th><th>Paspor</th><th>Aksi</th></tr></thead>
+      <table><thead><tr><th>Jamaah</th><th>Status</th><th>KTP</th><th>Paspor</th><th>Buku Nikah</th><th>Aksi</th></tr></thead>
         <tbody>{dokumen.map(d => (<tr key={d.id}><td>{d.user?.nama}</td>
           <td><span className={badgeClass(d.status_dokumen)}>{d.status_dokumen}</span></td>
-          <td>{d.user?.foto_ktp_path ? '✅' : '❌'}</td><td>{d.user?.foto_paspor_path ? '✅' : '❌'}</td>
+          <td>{renderDocLink(d.user?.foto_ktp_path, 'KTP')}</td>
+          <td>{renderDocLink(d.user?.foto_paspor_path, 'Paspor')}</td>
+          <td>{renderDocLink(d.user?.foto_buku_nikah_path, 'Nikah')}</td>
           <td style={{ display: 'flex', gap: 8 }}>{d.status_dokumen === 'review' && <>
             <button className="btn btn-sm btn-success" onClick={() => handleVerify(d.id, 'valid')}>✓ Approve</button>
             <button className="btn btn-sm btn-danger" onClick={() => handleVerify(d.id, 'rejected')}>✗ Reject</button></>}
@@ -671,7 +686,7 @@ export default function DashboardPage() {
     if (!u) { router.push('/login'); return; }
     setUser(u);
     // Set default menu
-    const defaults = { admin_travel: 'overview', admin_keuangan: 'laporan', admin_perlengkapan: 'inventory', manager: 'pengajuan' };
+    const defaults = { admin_travel: 'overview', admin_keuangan: 'laporan', admin_perlengkapan: 'inventory', manager: 'overview' };
     setActiveMenu(defaults[u.role] || '');
     setLoading(false);
   }, []);
@@ -716,7 +731,7 @@ export default function DashboardPage() {
     bonus: <BonusAgentPanel showToast={showToast} />,
     laporan: <LaporanKeuanganPanel showToast={showToast} />,
     // Admin Perlengkapan
-    inventory: <InventoryPanel showToast={showToast} />,
+    inventory: <InventoryPanel showToast={showToast} role={user?.role} />,
     distribusi: <DistribusiPanel showToast={showToast} />,
     pengajuan: <PengajuanPanel showToast={showToast} role={user?.role} />,
     // Dokumen & Surat
